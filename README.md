@@ -1,60 +1,58 @@
-# ⚡ Sensorless 3-Phase BLDC Motor Driver  
-### Using STM32F411RE + IR2110 Gate Drivers + IRF3205
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/header-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/header-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
+  <img src="assets/header.svg" width="100%" alt="BLDC Motor Driver. A three-phase inverter built from separate parts, driven by STM32 code written at register level.">
+</picture>
 
-> 📌 **Recommended Reading:**  
-> Please refer to `/Docs/BLDC Project Report.pdf` first for a detailed explanation of the architecture, technical challenges encountered, and lessons learned during development.  
-> This repository documents a prototype exploration and does not represent a finalized, fully validated motor drive system.
+> **Prototype.** Work stopped when a timer pin on the development board was damaged. What I learned went into my [FOC actuator driver](https://github.com/hamzava/foc-actuator-driver).
 
-◆ This project represents an exploration into low-level complementary PWM control, high-side bootstrap driving, and discrete 3-phase inverter design using STM32 advanced timers.
+## The board
 
----
+<img src="assets/bldc-photo.jpg" width="520" alt="The assembled BLDC driver board, with labels for the battery input, half-bridges, sensing network and buck converters">
 
-## ◆ Project Overview
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/stats-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/stats-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg">
+  <img src="assets/stats.svg" width="100%" alt="Commutation steps: 6. PWM frequency: 20 kHz. Dead time between switches: 2 µs. MOSFET half-bridges: 3.">
+</picture>
 
-🟥 This project is a  3-phase BLDC motor driver prototype built using:
+## How it works
 
- - **STM32F411RE** (Advanced Timer – Complementary PWM)
- - **IR2110 High/Low Side Gate Drivers**
- - IRF3205 N-Channel MOSFET Half-Bridges
- - Bootstrap High-Side Supply Topology
+The diagram at the top shows the switching pattern. In each step one phase is driven with PWM, one is pulled low and one is left off. Moving through the six steps turns the motor.
 
-🟥 The objective was to implement manual commutation for a sensorless BLDC motor using complementary PWM outputs from the MCU’s advanced timer (TIM1), with register-level control. Sensorless control from the motor's BEMF was the end goal and is not finished.
+| Step | Driven | Pulled low | Off |
+|---|---|---|---|
+| 1 | A | B | C |
+| 2 | A | C | B |
+| 3 | B | C | A |
+| 4 | B | A | C |
+| 5 | C | A | B |
+| 6 | C | B | A |
 
-This prototype focused on:
+My first version changed the timer registers one at a time, and the transitions weren't clean. The current version loads the next step into preload registers, then one timer event (COM) switches all outputs together.
 
-✔ BLDC Motor Control Algorithm
-✔ Complementary PWM generation  
-✔ Gate driver bootstrap behavior  
-✔ Register-level commutation control  
-✔ Hardware–firmware synchronization  
+## Status
 
----
-## ◆ Repository Structure
-/Hardware
-- ├── KiCad_Project
-- ├── Gerbers
-- ├── Schematics_PDF
-- ├── PCB_Images
+- [x] Board designed in KiCad and built
+- [x] Six-step pattern running on TIM1 with complementary outputs
+- [x] All outputs switch at the same moment
+- [ ] Sensorless control from back-EMF: prototyped, switched off in the current code
 
-/Firmware
+`main.c` is a bench-test build. It holds each step for a long time so the pin voltages can be measured.
 
-/Videos
+## What went wrong, and what I learned
 
-/Docs
-- ├── Datasheets
-- ├── Resources_Used > ***All the files used to learn about technologies involved in this project***
-- ├── BLDC Project Report.pdf
+- **No oscilloscope.** I only had a multimeter, which averages PWM. I couldn't confirm dead time or rule out both switches being on together. I now treat an oscilloscope as essential for this work.
+- **A damaged timer pin.** One TIM1 output on the development board shorted to 5 V, and the design needs all three channels.
+- **The high-side supply misbehaved.** I isolated one half-bridge, rebuilt it separately until it worked, then applied the fix to the board.
+- **Protection matters.** Gate pull-down resistors and flyback protection belong in the first design.
 
----
+The full story is in the [project report](Docs/BLDC%20Project%20Report.pdf).
 
-## ◆ Status
+## Files
 
-✅ Six-step commutation table driving TIM1 complementary PWM at 20 kHz with 2 µs dead time  
-✅ All outputs change step together, using preload registers and the COM event  
-🟡 BEMF zero-crossing detection was prototyped but is disabled in the current code  
-
-`main.c` is a bench-test build: it holds each step for a long time so pin voltages can be measured. Work stopped when a TIM1 output pin on the development board was damaged. The project report covers this and the lessons learned.
-
-The design continues in [foc-actuator-driver](https://github.com/hamzava/foc-actuator-driver), which uses an integrated gate driver.
-
-
+- [Firmware](Firmware): timer setup, commutation table and serial output
+- [Hardware](Hardware): KiCad project, Gerbers and photo
+- [Docs](Docs): project report, datasheets and the application notes I used
