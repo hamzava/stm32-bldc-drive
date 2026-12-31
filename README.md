@@ -1,9 +1,4 @@
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/header-mobile-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/header-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
-  <img src="assets/header.svg" width="100%" alt="BLDC Motor Driver. A three-phase inverter built from separate parts, driven by STM32 code written at register level.">
-</picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/header-mobile-dark.svg"><source media="(max-width: 600px)" srcset="assets/header-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img src="assets/header.svg" width="100%" alt="BLDC Motor Driver. A three-phase inverter built from separate parts, driven by STM32 code written at register level."></picture>
 
 > **Prototype.** Work stopped when a timer pin on the development board was damaged. What I learned went into my [FOC actuator driver](https://github.com/hamzava/foc-actuator-driver).
 
@@ -11,12 +6,7 @@
 
 <img src="assets/bldc-photo.jpg" width="520" alt="The assembled BLDC driver board, with labels for the battery input, half-bridges, sensing network and buck converters">
 
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/stats-mobile-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/stats-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg">
-  <img src="assets/stats.svg" width="100%" alt="Commutation steps: 6. PWM frequency: 20 kHz. Dead time between switches: 2 µs. MOSFET half-bridges: 3.">
-</picture>
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/stats-mobile-dark.svg"><source media="(max-width: 600px)" srcset="assets/stats-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg"><img src="assets/stats.svg" width="100%" alt="Commutation steps: 6. PWM frequency: 20 kHz. Dead time between switches: 2 µs. MOSFET half-bridges: 3."></picture>
 
 ## How it works
 
